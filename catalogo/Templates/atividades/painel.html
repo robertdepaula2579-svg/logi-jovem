@@ -1,0 +1,331 @@
+{% extends "core/base.html" %}
+
+{% block title %}Minha rotina | LogiJovem{% endblock %}
+
+{% block content %}
+
+<main class="rotina-page">
+
+    <header class="rotina-topo">
+        <span class="rotina-tag">LOGIJOVEM • ÁREA DO APRENDIZ</span>
+
+        <h1>Minha rotina</h1>
+
+        <p>Acompanhe seus horários, atividades e compromissos em um só lugar.</p>
+
+        <div class="rotina-identificacao">
+            <span><strong>Setor:</strong> {{ aprendiz.get_setor_display|default:aprendiz.setor }}</span>
+            <span><strong>Função:</strong> {{ aprendiz.funcao|default:"Não informada" }}</span>
+        </div>
+    </header>
+
+
+    <section class="ponto-eletronico-card" aria-label="Ponto eletrônico">
+        <header>
+            <span class="rotina-tag">REGISTRO DE JORNADA</span>
+            <h2>Meu expediente</h2>
+            <p>Registre seus horários de trabalho e acompanhe suas horas reais.</p>
+        </header>
+
+        <div class="ponto-eletronico-resumo">
+            <div>
+                <span>Horas trabalhadas nesta semana</span>
+                <strong>{{ carga_real_semanal_formatada }}</strong>
+            </div>
+            <div>
+                <span>Situação atual</span>
+                <strong>{{ estado_jornada }}</strong>
+            </div>
+        </div>
+
+        <div class="ponto-eletronico-acoes">
+            {% if not jornada_aberta %}
+                <form method="post" action="{% url 'atividades:iniciar_jornada' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="rotina-botao">
+                        Iniciar expediente
+                    </button>
+                </form>
+            {% elif pausa_aberta %}
+                <form method="post" action="{% url 'atividades:retornar_pausa' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="rotina-botao">
+                        Retornar do intervalo
+                    </button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'atividades:iniciar_pausa' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="rotina-botao">
+                        Iniciar intervalo
+                    </button>
+                </form>
+
+                <form method="post" action="{% url 'atividades:encerrar_jornada' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="rotina-botao">
+                        Encerrar expediente
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        <small>Os registros utilizam o horário do servidor.</small>
+    </section>
+
+    <section class="rotina-resumo" aria-label="Resumo da rotina">
+
+        <article class="resumo-card">
+            <span>Total de atividades</span>
+            <strong>{{ total_atividades }}</strong>
+            <small>Tarefas atribuídas a você</small>
+        </article>
+
+        <article class="resumo-card">
+            <span>Concluídas</span>
+            <strong>{{ atividades_concluidas }}</strong>
+            <small>Atividades finalizadas</small>
+        </article>
+
+        <article class="resumo-card">
+            <span>Pendentes</span>
+            <strong>{{ atividades_pendentes }}</strong>
+            <small>Atividades a realizar</small>
+        </article>
+
+        <article class="resumo-card">
+            <span>Meu progresso</span>
+            <strong>{{ percentual_concluido }}%</strong>
+            <small>Percentual de conclusão</small>
+        </article>
+
+        <article class="resumo-card">
+            <span>Minha escala</span>
+            <strong>{{ escalas|length }}</strong>
+            <small>Dia(s) cadastrado(s)</small>
+        </article>
+
+    </section>
+
+    <div class="rotina-grid">
+
+        <section class="rotina-card">
+
+            <header class="rotina-card-cabecalho">
+                <div class="rotina-icone" aria-hidden="true">✓</div>
+                <div>
+                    <h2>Atividades em andamento</h2>
+                    <p class="rotina-subtitulo">Tarefas que ainda precisam ser realizadas</p>
+                </div>
+            </header>
+
+            {% for atividade in atividades_pendentes_lista %}
+                <article class="rotina-item">
+
+                    <h3 class="rotina-data">{{ atividade.titulo }}</h3>
+
+                    <p class="rotina-descricao">
+                        {{ atividade.descricao|default:"Sem descrição." }}
+                    </p>
+
+                    <p class="rotina-descricao">
+                        <strong>Prazo:</strong> {{ atividade.data|date:"d/m/Y" }}
+                    </p>
+
+                    <span class="rotina-status status-pendente">Pendente</span>
+
+                    <form class="rotina-form"
+                          method="post"
+                          action="{% url 'atividades:concluir_atividade' atividade.id %}">
+                        {% csrf_token %}
+                        <button class="rotina-botao" type="submit">
+                            Marcar como concluída
+                        </button>
+                    </form>
+
+                </article>
+            {% empty %}
+                <div class="rotina-vazio">
+                    <strong>Nenhuma atividade pendente.</strong>
+                    <p>Você concluiu todas as tarefas atribuídas.</p>
+                </div>
+            {% endfor %}
+
+            <header class="rotina-card-cabecalho" style="margin-top: 28px;">
+                <div class="rotina-icone rotina-icone-verde" aria-hidden="true">✓</div>
+                <div>
+                    <h2>Histórico de atividades</h2>
+                    <p class="rotina-subtitulo">Acompanhe suas atividades finalizadas</p>
+                </div>
+            </header>
+
+            {% for atividade in atividades_concluidas_lista %}
+                <article class="rotina-item rotina-item-destaque">
+
+                    <h3 class="rotina-data">{{ atividade.titulo }}</h3>
+
+                    <p class="rotina-descricao">
+                        {{ atividade.descricao|default:"Sem descrição." }}
+                    </p>
+
+                    <span class="rotina-status status-ok">Concluída</span>
+
+                    {% if atividade.data_conclusao %}
+                        <p class="rotina-descricao">
+                            <strong>Finalizada em:</strong>
+                            {{ atividade.data_conclusao|date:"d/m/Y" }}
+                            às {{ atividade.data_conclusao|date:"H:i" }}
+                        </p>
+                    {% endif %}
+
+                </article>
+            {% empty %}
+                <div class="rotina-vazio">
+                    <strong>Seu histórico ainda está vazio.</strong>
+                    <p>As atividades concluídas aparecerão aqui.</p>
+                </div>
+            {% endfor %}
+
+        </section>
+
+
+        <section class="rotina-card rotina-escala-card">
+
+            <header class="rotina-card-cabecalho">
+                <div class="rotina-icone rotina-icone-verde" aria-hidden="true">◷</div>
+                <div>
+                    <h2>Minha escala</h2>
+                    <p class="rotina-subtitulo">Acompanhe seus horários e organize sua semana</p>
+                </div>
+                <a class="rotina-botao" href="{% url 'catalogo:escala_criar' %}">
+                    + Cadastrar horário
+                </a>
+            </header>
+
+            <div class="escala-carga-semanal">
+                <span>Carga horária cadastrada nesta semana</span>
+                <strong>{{ carga_semanal_formatada }}</strong>
+                <small>Horas efetivas, com o intervalo descontado</small>
+            </div>
+
+            {% if proximo_expediente %}
+                <article class="escala-proximo">
+                    <span class="escala-etiqueta">PRÓXIMO EXPEDIENTE</span>
+                    <h3>{{ proximo_expediente.data|date:"l, d/m/Y" }}</h3>
+
+                    <div class="rotina-horarios">
+                        <div class="rotina-horario">
+                            <span>Entrada</span>
+                            <strong>{{ proximo_expediente.horario_entrada|time:"H:i" }}</strong>
+                        </div>
+                        <div class="rotina-horario">
+                            <span>Saída</span>
+                            <strong>{{ proximo_expediente.horario_saida|time:"H:i" }}</strong>
+                        </div>
+                    </div>
+
+                    <a class="rotina-botao" href="{% url 'atividades:detalhe_escala' proximo_expediente.id %}">
+                        Ver detalhes do expediente →
+                    </a>
+                </article>
+            {% else %}
+                <div class="rotina-vazio escala-sem-proximo">
+                    <strong>Nenhum próximo expediente cadastrado.</strong>
+                    <p>Cadastre seus próprios horários para organizar seus próximos expedientes.</p>
+                </div>
+            {% endif %}
+
+            <div class="escala-semana-titulo">
+                <h3>Esta semana</h3>
+                <span>{{ inicio_semana|date:"d/m" }} a {{ fim_semana|date:"d/m/Y" }}</span>
+            </div>
+
+            <div class="escala-semana-grade">
+                {% for dia in semana_escala %}
+                    <article class="escala-dia {% if dia.hoje %}escala-dia-hoje{% endif %} {% if dia.escala %}escala-dia-trabalho{% endif %}">
+
+                        <div class="escala-dia-topo">
+                            <strong>{{ dia.data|date:"D" }}</strong>
+                            <span>{{ dia.data|date:"d/m" }}</span>
+                        </div>
+
+                        {% if dia.escala %}
+                            <span class="escala-dia-status">Expediente</span>
+                            <strong class="escala-dia-hora">{{ dia.escala.horario_entrada|time:"H:i" }}</strong>
+                            <span class="escala-dia-separador">até</span>
+                            <strong class="escala-dia-hora">{{ dia.escala.horario_saida|time:"H:i" }}</strong>
+                            <small>{{ dia.duracao }} de trabalho</small>
+                            <a href="{% url 'atividades:detalhe_escala' dia.escala.id %}">Detalhes</a>
+                        {% else %}
+                            <span class="escala-dia-sem-registro">Sem escala<br>cadastrada</span>
+                        {% endif %}
+
+                        {% if dia.hoje %}
+                            <small class="escala-hoje-label">HOJE</small>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+
+            <header class="rotina-card-cabecalho escala-lista-cabecalho">
+                <div>
+                    <h3>Todos os expedientes cadastrados</h3>
+                    <p class="rotina-subtitulo">Consulte também os horários de outras datas</p>
+                </div>
+            </header>
+
+            {% for escala in escalas %}
+                <article class="rotina-item">
+                    <h4 class="rotina-data">{{ escala.data|date:"l, d/m/Y" }}</h4>
+
+                    <div class="rotina-horarios">
+                        <div class="rotina-horario">
+                            <span>Entrada</span>
+                            <strong>{{ escala.horario_entrada|time:"H:i" }}</strong>
+                        </div>
+                        <div class="rotina-horario">
+                            <span>Saída</span>
+                            <strong>{{ escala.horario_saida|time:"H:i" }}</strong>
+                        </div>
+                    </div>
+
+                    <p class="rotina-descricao">
+                        <strong>Intervalo:</strong> {{ escala.intervalo_minutos }} minutos
+                    </p>
+
+                    <a class="rotina-botao" href="{% url 'atividades:detalhe_escala' escala.id %}">
+                        Consultar detalhes →
+                    </a>
+
+                    {% if escala.id in escalas_editaveis_ids %}
+                        <div class="escala-acoes">
+                            <a class="rotina-botao" href="{% url 'catalogo:escala_editar' escala.id %}">
+                                Editar horário
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'catalogo:escala_excluir' escala.id %}"
+                                  onsubmit="return confirm('Tem certeza de que deseja excluir este horário?');">
+                                {% csrf_token %}
+                                <button type="submit" class="rotina-botao">
+                                    Excluir horário
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div class="rotina-vazio">
+                    <strong>Nenhuma escala cadastrada.</strong>
+                    <p>Seus horários cadastrados aparecerão aqui.</p>
+                </div>
+            {% endfor %}
+
+        </section>
+
+
+    </div>
+
+</main>
+
+{% endblock %}

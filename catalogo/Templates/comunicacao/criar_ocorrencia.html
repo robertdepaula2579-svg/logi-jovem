@@ -1,0 +1,49 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Registrar ocorrência | LogiJovem{% endblock %}
+
+{% block content %}
+
+<section class="formulario-container">
+
+    <header class="formulario-topo">
+        <span class="formulario-etiqueta">CENTRAL DE COMUNICAÇÃO</span>
+        <h1>Registrar ocorrência</h1>
+        <p>
+            Descreva uma situação que precisa ser comunicada
+            à equipe responsável.
+        </p>
+    </header>
+
+    <div class="formulario-card">
+
+        <div class="formulario-cabecalho">
+            <span class="formulario-icone" aria-hidden="true">📋</span>
+            <div>
+                <h2>Detalhes da ocorrência</h2>
+                <p>Preencha as informações abaixo com clareza.</p>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="formulario-acoes">
+                <button class="formulario-botao" type="submit">
+                    Enviar ocorrência
+                </button>
+
+                <a class="formulario-voltar"
+                   href="{% url 'comunicacao:painel_comunicacao' %}">
+                    Voltar à comunicação
+                </a>
+            </div>
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

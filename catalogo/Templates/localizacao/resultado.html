@@ -1,0 +1,124 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Filiais e Unidades | LogiJovem{% endblock %}
+
+{% block content %}
+
+<section class="localizacao-container">
+
+    <header class="localizacao-topo">
+        <span class="localizacao-etiqueta">UNIDADES</span>
+        <h1>Encontre uma filial</h1>
+        <p>Localize unidades por bairro ou cidade e consulte seus endereços.</p>
+    </header>
+
+    <section class="localizacao-busca-card">
+        <div class="localizacao-secao-titulo">
+            <h2>Buscar unidades</h2>
+            <p>Informe uma ou duas opções para filtrar os resultados.</p>
+        </div>
+
+        <form method="get" class="busca-filial">
+
+            <div class="localizacao-campo">
+                <label for="bairro">Bairro</label>
+                <input
+                    type="text"
+                    id="bairro"
+                    name="bairro"
+                    placeholder="Ex.: Centro"
+                    value="{{ bairro_pesquisado }}"
+                >
+            </div>
+
+            <div class="localizacao-campo">
+                <label for="cidade">Cidade</label>
+                <input
+                    type="text"
+                    id="cidade"
+                    name="cidade"
+                    placeholder="Ex.: Nova Iguaçu"
+                    value="{{ cidade_pesquisada }}"
+                >
+            </div>
+
+            <button type="submit" class="localizacao-botao">
+                Buscar filiais
+            </button>
+
+            {% if bairro_pesquisado or cidade_pesquisada %}
+                <a href="{% url 'localizacao:buscar_filiais' %}" class="localizacao-limpar">
+                    Limpar filtros
+                </a>
+            {% endif %}
+
+        </form>
+    </section>
+
+    <div class="localizacao-resultados-topo">
+        <div>
+            <span class="localizacao-etiqueta">RESULTADOS</span>
+            <h2>Unidades disponíveis</h2>
+        </div>
+        <span class="localizacao-contagem">
+            {{ resultados|length }} unidade(s)
+        </span>
+    </div>
+
+    <div class="filiais-grid">
+
+        {% for resultado in resultados %}
+
+            <article class="filial-card">
+
+                <div class="filial-card-topo">
+                    <span class="filial-icone" aria-hidden="true">⌖</span>
+                    <span class="filial-identificacao">UNIDADE LOGIJOVEM</span>
+                </div>
+
+                <h3>{{ resultado.filial.nome }}</h3>
+
+                <div class="filial-informacoes">
+
+                    <p>
+                        <span>Bairro</span>
+                        <strong>{{ resultado.filial.bairro }}</strong>
+                    </p>
+
+                    <p>
+                        <span>Cidade</span>
+                        <strong>{{ resultado.filial.cidade }}</strong>
+                    </p>
+
+                    <p>
+                        <span>Endereço</span>
+                        <strong>{{ resultado.filial.endereco }}</strong>
+                    </p>
+
+                </div>
+
+                {% if resultado.distancia != None %}
+                    <div class="filial-distancia">
+                        <span>Distância aproximada</span>
+                        <strong>{{ resultado.distancia|floatformat:2 }} km</strong>
+                    </div>
+                {% endif %}
+
+            </article>
+
+        {% empty %}
+
+            <div class="localizacao-vazio">
+                <span class="localizacao-vazio-icone" aria-hidden="true">⌕</span>
+                <h3>Nenhuma filial encontrada</h3>
+                <p>Verifique o bairro ou a cidade informada e tente novamente.</p>
+                <a href="{% url 'localizacao:buscar_filiais' %}">Ver todas as unidades</a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

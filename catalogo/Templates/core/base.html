@@ -1,0 +1,49 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101820">
+    <meta name="description" content="LogiJovem — apoio ao desenvolvimento do jovem aprendiz na logística.">
+
+    <title>{% block title %}LogiJovem | Aprender. Trabalhar. Evoluir.{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+
+    <a class="skip-link" href="#conteudo">
+        Pular para o conteúdo
+    </a>
+
+    {% if request.resolver_match.url_name != 'cadastro' and request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'entrada' %}
+        {% include "core/includes/navbar.html" %}
+    {% endif %}
+
+    <main id="conteudo" class="site-main">
+
+        {% if messages %}
+            <div class="messages-wrap" aria-live="polite">
+                {% for message in messages %}
+                    <div class="message message-{{ message.tags|default:'info' }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    {% if request.resolver_match.url_name != 'cadastro' and request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'entrada' %}
+        {% include "core/includes/footer.html" %}
+    {% endif %}
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

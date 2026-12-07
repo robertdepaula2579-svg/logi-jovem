@@ -1,0 +1,151 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Comunicação | LogiJovem{% endblock %}
+
+{% block content %}
+
+<section class="comunicacao-container">
+
+    <header class="comunicacao-topo">
+        <span class="comunicacao-etiqueta">INFORMAÇÃO E ATENDIMENTO</span>
+        <h1>Central de comunicação</h1>
+        <p>
+            Acompanhe os comunicados da sua filial, registre ocorrências
+            e consulte suas solicitações.
+        </p>
+
+        <div class="comunicacao-filial">
+            <span>Sua filial</span>
+            <strong>{{ aprendiz.filial.nome }}</strong>
+        </div>
+    </header>
+
+    <nav class="comunicacao-acoes" aria-label="Ações de comunicação">
+
+        <a class="comunicacao-botao" href="{% url 'comunicacao:criar_ocorrencia' %}">
+            <span aria-hidden="true">＋</span>
+            Registrar ocorrência
+        </a>
+
+        <a class="comunicacao-botao comunicacao-botao-secundario" href="{% url 'comunicacao:criar_solicitacao' %}">
+            <span aria-hidden="true">✉</span>
+            Enviar solicitação
+        </a>
+
+    </nav>
+
+    <div class="comunicacao-grid">
+
+        <section class="comunicacao-card">
+
+            <div class="comunicacao-card-cabecalho">
+                <span class="comunicacao-icone" aria-hidden="true">📢</span>
+                <div>
+                    <h2>Avisos da filial</h2>
+                    <p>Comunicados importantes</p>
+                </div>
+            </div>
+
+            {% for aviso in avisos %}
+
+                <article class="comunicacao-item">
+                    <h3>{{ aviso.titulo }}</h3>
+                    <p>{{ aviso.mensagem|default:aviso.descricao|linebreaksbr }}</p>
+                    <p class="comunicacao-data">
+                        Publicado em {{ aviso.data_publicacao|date:"d/m/Y H:i" }}
+                    </p>
+                </article>
+
+            {% empty %}
+
+                <div class="comunicacao-vazio">
+                    <p>Nenhum aviso disponível no momento.</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        <section class="comunicacao-card">
+
+            <div class="comunicacao-card-cabecalho">
+                <span class="comunicacao-icone comunicacao-icone-verde" aria-hidden="true">📋</span>
+                <div>
+                    <h2>Minhas ocorrências</h2>
+                    <p>Registros realizados por você</p>
+                </div>
+            </div>
+
+            {% for ocorrencia in ocorrencias %}
+
+                <article class="comunicacao-item">
+                    <h3>{{ ocorrencia.titulo }}</h3>
+                    <p>{{ ocorrencia.descricao|linebreaksbr }}</p>
+
+                    <p class="comunicacao-status">
+                        <strong>Status:</strong>
+                        {{ ocorrencia.status|default:"Em análise" }}
+                    </p>
+
+                    <p class="comunicacao-data">
+                        Registrada em {{ ocorrencia.data_registro|date:"d/m/Y H:i" }}
+                    </p>
+                </article>
+
+            {% empty %}
+
+                <div class="comunicacao-vazio">
+                    <p>Você ainda não registrou ocorrências.</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        <section class="comunicacao-card">
+
+            <div class="comunicacao-card-cabecalho">
+                <span class="comunicacao-icone comunicacao-icone-amarelo" aria-hidden="true">✉</span>
+                <div>
+                    <h2>Minhas solicitações</h2>
+                    <p>Acompanhamento dos seus pedidos</p>
+                </div>
+            </div>
+
+            {% for solicitacao in solicitacoes %}
+
+                <article class="comunicacao-item">
+                    <h3>{{ solicitacao.titulo }}</h3>
+
+                    <p>
+                        <strong>Tipo:</strong>
+                        {{ solicitacao.get_tipo_display|default:solicitacao.tipo }}
+                    </p>
+
+                    <p>{{ solicitacao.descricao|linebreaksbr }}</p>
+
+                    <p class="comunicacao-status">
+                        <strong>Status:</strong>
+                        {{ solicitacao.status|default:"Pendente" }}
+                    </p>
+
+                    <p class="comunicacao-data">
+                        Enviada em {{ solicitacao.data_solicitacao|date:"d/m/Y H:i" }}
+                    </p>
+                </article>
+
+            {% empty %}
+
+                <div class="comunicacao-vazio">
+                    <p>Você ainda não enviou solicitações.</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,69 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Orientações do setor | LogiJovem{% endblock %}
+
+{% block content %}
+
+<section class="orientacoes-container">
+
+    <header class="orientacoes-topo">
+        <span class="orientacoes-etiqueta">APRENDIZAGEM E DESENVOLVIMENTO</span>
+        <h1>Orientações do setor</h1>
+        <p>
+            Consulte instruções, procedimentos e informações importantes
+            para realizar suas atividades com mais segurança e organização.
+        </p>
+
+        <div class="orientacoes-setor-atual">
+            <span>Seu setor</span>
+            <strong>{{ aprendiz.get_setor_display|default:aprendiz.setor }}</strong>
+        </div>
+    </header>
+
+    <div class="orientacoes-introducao">
+        <div>
+            <h2>Materiais disponíveis</h2>
+            <p>Consulte as orientações cadastradas para sua rotina de trabalho.</p>
+        </div>
+        <span class="orientacoes-total">
+            {{ orientacoes|length }} orientação(ões)
+        </span>
+    </div>
+
+    <div class="orientacoes-grid">
+
+        {% for orientacao in orientacoes %}
+
+            <article class="orientacao-card">
+
+                <div class="orientacao-card-topo">
+                    <span class="orientacao-icone" aria-hidden="true">📘</span>
+                    <span class="orientacao-setor">{{ orientacao.setor }}</span>
+                </div>
+
+                <h3>{{ orientacao.titulo }}</h3>
+
+                <div class="orientacao-conteudo">
+                    {{ orientacao.conteudo|linebreaksbr }}
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="orientacoes-vazio">
+                <span class="orientacoes-vazio-icone" aria-hidden="true">📚</span>
+                <h2>Nenhuma orientação disponível</h2>
+                <p>
+                    As orientações do seu setor aparecerão aqui
+                    quando forem cadastradas pela administração.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

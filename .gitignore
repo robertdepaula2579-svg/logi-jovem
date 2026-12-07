@@ -1,0 +1,59 @@
+﻿# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Banco de dados
+*.sqlite3
+*.db
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Backups locais
+backup_visual_*/
+
+# IDEs
+.idea/
+.vscode/
+
+# Arquivos gerados
+staticfiles/
+media/
+.DS_Store
+Thumbs.db
+
+scripts_locais/
+
+# Arquivos temporários do Python
+__pycache__/
+*.py[cod]
+
+# Backups de arquivos
+*.backup*
+*.bak
+
+# Bancos de dados locais
+*.sqlite3
+*.db
+
+# Arquivos temporários do Python
+__pycache__/
+*.py[cod]
+
+# Backups de arquivos
+*.backup*
+*.bak
+
+# Bancos de dados locais
+*.sqlite3
+*.db
+
+*_antes_*

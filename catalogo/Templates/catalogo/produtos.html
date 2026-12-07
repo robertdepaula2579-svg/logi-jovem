@@ -1,0 +1,339 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Produtos e Estoque | LogiJovem{% endblock %}
+
+{% block content %}
+
+<section class="page-section products-page">
+
+    <div class="page-heading">
+        <span class="section-tag">LOGÍSTICA</span>
+        <h1>Produtos e Estoque</h1>
+        <p>
+            Consulte os produtos cadastrados na sua filial
+            e acompanhe as quantidades disponíveis.
+        </p>
+    </div>
+
+    <div class="content-card branch-summary">
+        <div>
+            <span class="section-tag">SUA UNIDADE</span>
+            <h2>Minha filial</h2>
+            <p>
+                <strong>{{ aprendiz.filial.nome }}</strong>
+                — {{ aprendiz.filial.bairro }}, {{ aprendiz.filial.cidade }}
+            </p>
+        </div>
+    </div>
+
+    <div class="products-stock-layout">
+    <div class="products-panel">
+<div class="content-card product-overview-card">
+        <div class="section-heading">
+            <span class="section-tag">INVENT?RIO</span>
+            <h2>Produtos</h2>
+            <p>Cadastre, consulte e visualize os produtos dispon?veis na sua filial.</p>
+        </div>
+
+        <button type="button" id="toggle-produtos"
+                aria-expanded="false" aria-controls="area-produtos">
+            Conferir Produtos
+        </button>
+    </div>
+
+    <div id="area-produtos" hidden>
+
+    <div class="content-card barcode-card">
+        <div class="section-heading">
+            <span class="section-tag">CONSULTA RÁPIDA</span>
+            <h2>Leitor de código de barras</h2>
+            <p>Use a câmera do celular para localizar um produto no estoque.</p>
+        </div>
+
+        <div class="scanner-actions">
+            <button type="button" id="iniciar-leitor">
+                Abrir câmera
+            </button>
+
+            <button type="button" id="parar-leitor" hidden>
+                Fechar câmera
+            </button>
+        </div>
+
+        <div id="leitor-camera"></div>
+
+        <p id="mensagem-leitor" aria-live="polite"></p>
+    </div>
+
+    <div class="content-card product-search-card">
+        <span class="section-tag">LOCALIZAR PRODUTO</span>
+        <h2>Pesquisar no estoque</h2>
+
+        <form method="get" class="search-form" id="form-pesquisa-produto">
+            <input
+                type="search"
+                name="q"
+                id="pesquisa-produto"
+                value="{{ pesquisa }}"
+                placeholder="Digite o nome ou código de barras..."
+                aria-label="Pesquisar produto por nome ou código de barras"
+            >
+
+            <button type="submit">Pesquisar</button>
+        </form>
+    </div>
+
+    <div class="content-card product-list-card">
+
+        <div class="section-heading">
+            <span class="section-tag">INVENTÁRIO</span>
+            <h2>Produtos cadastrados</h2>
+            <p>Produtos disponíveis para consulta na sua filial.</p>
+        </div>
+
+        {% if produtos %}
+
+            <div class="table-responsive">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Código de barras</th>
+                            <th>Quantidade</th>
+                            <th>Preço</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for produto in produtos %}
+                            <tr>
+                                <td class="product-name">
+                                    {{ produto.nome }}
+                                </td>
+
+                                <td>
+                                    {{ produto.codigo_barras|default:"Não informado" }}
+                                </td>
+
+                                <td>
+                                    {{ produto.quantidade_estoque }}
+                                </td>
+
+                                <td class="product-price">
+                                    R$ {{ produto.preco|floatformat:2 }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>Nenhum produto encontrado</h3>
+                <p>
+                    Não encontramos produtos para essa pesquisa.
+                    Confira o termo digitado e tente novamente.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    </div>
+<div class="content-card stock-movement-card">
+        <div class="section-heading">
+            <span class="section-tag">CONTROLE DE ESTOQUE</span>
+            <h2>Registrar movimentação</h2>
+            <p>Registre entradas e saídas de produtos da sua filial.</p>
+        </div>
+
+        <form method="post" action="{% url 'catalogo:estoque_movimentar' %}" class="stock-movement-form">
+            {% csrf_token %}
+
+            {{ formulario_estoque.non_field_errors }}
+
+            <div class="form-group">
+                <label for="{{ formulario_estoque.produto.id_for_label }}">Produto</label>
+                {{ formulario_estoque.produto }}
+                {{ formulario_estoque.produto.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ formulario_estoque.tipo.id_for_label }}">Tipo de movimentação</label>
+                {{ formulario_estoque.tipo }}
+                {{ formulario_estoque.tipo.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ formulario_estoque.quantidade.id_for_label }}">Quantidade</label>
+                {{ formulario_estoque.quantidade }}
+                {{ formulario_estoque.quantidade.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ formulario_estoque.observacao.id_for_label }}">Observação</label>
+                {{ formulario_estoque.observacao }}
+                {{ formulario_estoque.observacao.errors }}
+            </div>
+
+            <button type="submit">Registrar movimentação</button>
+        </form>
+    </div>
+</div>
+
+<div class="content-card stock-history-card">
+        <div class="section-heading">
+            <span class="section-tag">ACOMPANHAMENTO</span>
+            <h2>Histórico de movimentações</h2>
+            <p>Últimas movimentações registradas na sua filial.</p>
+        </div>
+
+        {% if historico_estoque %}
+            <div class="table-responsive">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Movimenta??o</th>
+                            <th>Quantidade</th>
+                            <th>Responsável</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movimento in historico_estoque %}
+                            <tr>
+                                <td class="product-name">{{ movimento.produto.nome }}</td>
+                                <td>{{ movimento.get_tipo_display }}</td>
+                                <td>{{ movimento.quantidade }}</td>
+                                <td>
+                                    {% if movimento.responsavel %}
+                                        {{ movimento.responsavel.get_full_name|default:movimento.responsavel.username }}
+                                    {% else %}
+                                        Não informado
+                                    {% endif %}
+                                </td>
+                                <td>{{ movimento.data_movimentacao|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>Nenhuma movimentação registrada</h3>
+                <p>Quando uma entrada ou saída for registrada, ela aparecerá aqui.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const botaoIniciar = document.getElementById("iniciar-leitor");
+    const botaoParar = document.getElementById("parar-leitor");
+    const campoPesquisa = document.getElementById("pesquisa-produto");
+    const formulario = document.getElementById("form-pesquisa-produto");
+    const mensagem = document.getElementById("mensagem-leitor");
+    const botaoProdutos = document.getElementById("toggle-produtos");
+    const areaProdutos = document.getElementById("area-produtos");
+
+    botaoProdutos.addEventListener("click", function () {
+        const aberto = !areaProdutos.hidden;
+        areaProdutos.hidden = aberto;
+        botaoProdutos.setAttribute("aria-expanded", String(!aberto));
+        botaoProdutos.textContent = aberto
+            ? "Conferir Produtos"
+            : "Ocultar Produtos";
+    });
+
+
+    let leitor = null;
+    let lendo = false;
+
+    async function pararCamera() {
+        if (leitor && lendo) {
+            try {
+                await leitor.stop();
+            } catch (erro) {
+                console.error("Erro ao fechar câmera:", erro);
+            }
+        }
+
+        if (leitor) {
+            leitor.clear();
+            leitor = null;
+        }
+
+        lendo = false;
+        botaoIniciar.hidden = false;
+        botaoParar.hidden = true;
+    }
+
+    botaoIniciar.addEventListener("click", async function () {
+        mensagem.textContent = "Solicitando acesso à câmera...";
+
+        if (typeof Html5Qrcode === "undefined") {
+            mensagem.textContent = "Não foi possível carregar o leitor. Verifique sua conexão.";
+            return;
+        }
+
+        leitor = new Html5Qrcode("leitor-camera", {
+            formatsToSupport: [
+                Html5QrcodeSupportedFormats.EAN_13,
+                Html5QrcodeSupportedFormats.EAN_8,
+                Html5QrcodeSupportedFormats.UPC_A,
+                Html5QrcodeSupportedFormats.UPC_E,
+                Html5QrcodeSupportedFormats.CODE_128
+            ],
+            verbose: false
+        });
+
+        try {
+            await leitor.start(
+                { facingMode: "environment" },
+                {
+                    fps: 10,
+                    qrbox: { width: 280, height: 120 }
+                },
+                async function (codigo) {
+                    if (!lendo) return;
+
+                    campoPesquisa.value = codigo;
+                    mensagem.textContent = "Código identificado: " + codigo;
+
+                    await pararCamera();
+                    formulario.requestSubmit();
+                },
+                function () {
+                    // Continua procurando um código válido.
+                }
+            );
+
+            lendo = true;
+            botaoIniciar.hidden = true;
+            botaoParar.hidden = false;
+            mensagem.textContent = "Aponte a câmera para o código de barras.";
+        } catch (erro) {
+            leitor = null;
+            mensagem.textContent = "Não foi possível abrir a câmera. Verifique a permissão de acesso.";
+            console.error(erro);
+        }
+    });
+
+    botaoParar.addEventListener("click", pararCamera);
+});
+</script>
+
+{% endblock %}

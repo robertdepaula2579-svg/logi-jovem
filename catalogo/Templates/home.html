@@ -1,0 +1,129 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Início | LogiJovem{% endblock %}
+
+{% block content %}
+
+<main class="home-page">
+
+    <section class="home-welcome">
+        <div class="welcome-content">
+            <span class="section-tag">PLATAFORMA LOGÍSTICA</span>
+
+            <h1>
+                Olá, {{ aprendiz.nome|default:request.user.username }}!
+                <span>Bem-vindo ao LogiJovem.</span>
+            </h1>
+
+            <p>
+                Organize sua rotina, acompanhe suas atividades e desenvolva
+                suas habilidades no setor logístico.
+            </p>
+
+            <a href="{% url 'localizacao:buscar_filiais' %}" class="btn btn-primary">
+                Consultar filiais
+            </a>
+        </div>
+
+        <div class="welcome-decoration" aria-hidden="true">
+            <span>LOG</span>
+            <strong>JOVEM</strong>
+        </div>
+    </section>
+
+    <section class="home-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-tag">SEU AMBIENTE</span>
+                <h2>Central de atividades</h2>
+                <p>Acesse rapidamente os recursos da plataforma.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+
+            <a href="{% url 'atividades:painel_atividades' %}" class="dashboard-card">
+                <span class="dashboard-icon">◷</span>
+                <h3>Minha rotina</h3>
+                <p>Consulte sua escala, horários e atividades diárias.</p>
+                <span class="card-link">Acessar →</span>
+            </a>
+
+            <a href="{% url 'atividades:painel_atividades' %}" class="dashboard-card">
+                <span class="dashboard-icon">✓</span>
+                <h3>Atividades</h3>
+                <p>Acompanhe suas tarefas e seu andamento.</p>
+                <span class="card-link">Acessar →</span>
+            </a>
+
+            <a href="{% url 'catalogo:produtos' %}" class="dashboard-card">
+                <span class="dashboard-icon">▤</span>
+                <h3>Produtos e Estoque</h3>
+                <p>Consulte produtos e informações do estoque.</p>
+                <span class="card-link">Acessar →</span>
+            </a>
+
+            <a href="{% url 'comunicacao:painel_comunicacao' %}" class="dashboard-card">
+                <span class="dashboard-icon">✉</span>
+                <h3>Comunicação</h3>
+                <p>Acompanhe avisos, solicitações e informações.</p>
+                <span class="card-link">Acessar →</span>
+            </a>
+
+            <a href="{% url 'comunicacao:criar_ocorrencia' %}" class="dashboard-card">
+                <span class="dashboard-icon">!</span>
+                <h3>Ocorrências</h3>
+                <p>Registre situações relacionadas ao trabalho.</p>
+                <span class="card-link">Acessar →</span>
+            </a>
+
+            <a href="{% url 'catalogo:orientacoes' %}" class="dashboard-card">
+                <span class="dashboard-icon">▱</span>
+                <h3>Aprendizado</h3>
+                <p>Amplie seus conhecimentos sobre logística.</p>
+                <span class="card-link">Acessar →</span>
+            </a>
+
+        </div>
+    </section>
+
+    <section class="home-branch-section">
+        <div class="branch-content">
+            <span class="section-tag">LOCALIZAÇÃO</span>
+            <h2>Encontre sua filial</h2>
+            <p>Consulte unidades por bairro ou cidade e veja seus endereços.</p>
+            <a href="{% url 'localizacao:buscar_filiais' %}" class="btn btn-primary">
+                Buscar filiais
+            </a>
+        </div>
+
+        <div class="branch-symbol" aria-hidden="true">⌖</div>
+    </section>
+
+    <section class="home-section" id="aprendizado">
+        <div class="section-heading">
+            <div>
+                <span class="section-tag">CRESCIMENTO PROFISSIONAL</span>
+                <h2>Aprender faz parte da rotina</h2>
+                <p>Conhecimento e organização fortalecem seu desenvolvimento profissional.</p>
+            </div>
+        </div>
+
+        <div class="learning-panel">
+            <div>
+                <h3>Seu desenvolvimento começa aqui.</h3>
+                <p>
+                    Utilize o LogiJovem para compreender processos,
+                    acompanhar orientações e ampliar seus conhecimentos.
+                </p>
+                <a href="{% url 'catalogo:orientacoes' %}" class="card-link">
+                    Consultar orientações →
+                </a>
+            </div>
+            <span class="learning-symbol">+</span>
+        </div>
+    </section>
+
+</main>
+
+{% endblock %}

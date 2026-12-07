@@ -1,0 +1,97 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ titulo }} | LogiJovem{% endblock %}
+
+{% block content %}
+
+<section class="login-layout escala-form-layout">
+
+    <div class="login-intro">
+        <span class="intro-kicker">
+            <span class="kicker-dot"></span>
+            PLANEJAMENTO DA ROTINA
+        </span>
+
+        <h1>
+            Organize seus
+            <span>horários.</span>
+        </h1>
+
+        <p class="intro-description">
+            Cadastre seus expedientes e mantenha sua escala
+            atualizada conforme os horários recebidos no trabalho.
+        </p>
+
+        <ul class="intro-benefits">
+            <li><span class="check-icon">&#10003;</span> Registre entrada e saída.</li>
+            <li><span class="check-icon">&#10003;</span> Informe seu intervalo.</li>
+            <li><span class="check-icon">&#10003;</span> Consulte sua programação.</li>
+            <li><span class="check-icon">&#10003;</span> Atualize horários futuros.</li>
+        </ul>
+
+        <div class="intro-note">
+            <span class="note-line"></span>
+            SUA ROTINA, SEU PLANEJAMENTO.
+        </div>
+    </div>
+
+    <div class="login-panel-wrap">
+        <div class="login-card escala-form-card">
+
+            <p class="eyebrow">MINHA ESCALA</p>
+            <h2>{{ titulo }}</h2>
+
+            <p class="login-subtitle">
+                Preencha os dados do seu expediente.
+            </p>
+
+            {% if form.non_field_errors %}
+                <div class="form-alert" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <form method="POST" class="login-form">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="form-field">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary btn-login">
+                    {{ botao }}
+                    <span aria-hidden="true">&#8594;</span>
+                </button>
+            </form>
+
+            <p class="login-subtitle escala-voltar">
+                <a href="{% url 'atividades:painel_atividades' %}">
+                    &#8592; Voltar para minha rotina
+                </a>
+            </p>
+
+        </div>
+
+        <p class="security-note">
+            <span>&#9679;</span>
+            Seus horários ficam vinculados à sua conta.
+        </p>
+    </div>
+
+</section>
+
+{% endblock %}

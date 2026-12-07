@@ -1,0 +1,32 @@
+﻿<header class="site-header">
+    <div class="header-inner">
+
+        <a class="brand" href="{% url 'catalogo:home' %}" aria-label="LogiJovem - Página inicial">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 20L24 5L43 20V43H5V20Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M12 23H36M12 31H36" stroke="currentColor" stroke-width="2"/>
+                    <path d="M18 25H30V34H18V25Z" fill="#FFC928"/>
+                    <path d="M21 34V39H27V34" stroke="currentColor" stroke-width="2"/>
+                </svg>
+            </span>
+
+            <span class="brand-copy">
+                <span class="brand-name">Logi<span>Jovem</span></span>
+                <span class="brand-tagline">Aprender. Trabalhar. Evoluir.</span>
+            </span>
+        </a>
+
+        {% if request.user.is_authenticated %}
+        <nav class="main-nav" aria-label="Navegação principal">
+            <a href="{% url 'catalogo:home' %}">Início</a>
+            <a href="{% url 'localizacao:buscar_filiais' %}">Filiais e Unidades</a>
+            <a href="{% url 'atividades:painel_atividades' %}">Minha rotina</a>
+            <a href="{% url 'catalogo:produtos' %}">Produtos e Estoque</a>
+            <a href="{% url 'catalogo:orientacoes' %}">Orientações</a>
+            <a href="{% url 'comunicacao:painel_comunicacao' %}">Comunicação</a>
+        </nav>
+        {% endif %}
+
+    </div>
+</header>

@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+
+{% block title %}Detalhes da escala | LogiJovem{% endblock %}
+
+{% block content %}
+
+<main class="detalhe-page">
+
+    <header class="detalhe-topo">
+        <span>LOGIJOVEM • MINHA ROTINA</span>
+        <h1>Detalhes da escala</h1>
+        <p>Confira as informações do seu expediente.</p>
+    </header>
+
+    <section class="detalhe-card">
+
+        <h2>Informações do expediente</h2>
+
+        <div class="detalhe-grade">
+
+            <div class="detalhe-info">
+                <span>Aprendiz</span>
+                <strong>{{ escala.aprendiz.nome }}</strong>
+            </div>
+
+            <div class="detalhe-info">
+                <span>Data de trabalho</span>
+                <strong>{{ escala.data|date:"d/m/Y" }}</strong>
+            </div>
+
+            <div class="detalhe-info">
+                <span>Horário de entrada</span>
+                <strong>{{ escala.horario_entrada|time:"H:i" }}</strong>
+            </div>
+
+            <div class="detalhe-info">
+                <span>Horário de saída</span>
+                <strong>{{ escala.horario_saida|time:"H:i" }}</strong>
+            </div>
+
+            <div class="detalhe-info">
+                <span>Intervalo</span>
+                <strong>{{ escala.intervalo_minutos }} minutos</strong>
+            </div>
+
+            <div class="detalhe-info">
+                <span>Setor</span>
+                <strong>{{ escala.aprendiz.get_setor_display|default:escala.aprendiz.setor }}</strong>
+            </div>
+
+        </div>
+
+        <div class="detalhe-observacao">
+            <strong>Observações do responsável</strong>
+            <p>{{ escala.observacao|default:"Nenhuma observação registrada." }}</p>
+        </div>
+
+        <a class="detalhe-voltar" href="{% url 'atividades:painel_atividades' %}">
+            ← Voltar à minha rotina
+        </a>
+
+    </section>
+
+</main>
+
+{% endblock %}
+

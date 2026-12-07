@@ -1,0 +1,49 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Enviar solicitação | LogiJovem{% endblock %}
+
+{% block content %}
+
+<section class="formulario-container">
+
+    <header class="formulario-topo">
+        <span class="formulario-etiqueta">CENTRAL DE COMUNICAÇÃO</span>
+        <h1>Enviar solicitação</h1>
+        <p>
+            Informe o que você precisa solicitar à equipe responsável
+            da sua filial.
+        </p>
+    </header>
+
+    <div class="formulario-card">
+
+        <div class="formulario-cabecalho">
+            <span class="formulario-icone" aria-hidden="true">✉</span>
+            <div>
+                <h2>Detalhes da solicitação</h2>
+                <p>Preencha as informações para encaminhar seu pedido.</p>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="formulario-acoes">
+                <button class="formulario-botao" type="submit">
+                    Enviar solicitação
+                </button>
+
+                <a class="formulario-voltar"
+                   href="{% url 'comunicacao:painel_comunicacao' %}">
+                    Voltar à comunicação
+                </a>
+            </div>
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

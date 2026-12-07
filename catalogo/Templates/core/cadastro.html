@@ -1,0 +1,148 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Criar conta | LogiJovem{% endblock %}
+
+{% block body_class %}login-page cadastro-page{% endblock %}
+
+{% block content %}
+
+<section class="login-layout">
+
+    <div class="login-intro">
+        <span class="intro-kicker">
+            <span class="kicker-dot"></span>
+            PLATAFORMA DO JOVEM APRENDIZ
+        </span>
+
+        <h1>
+            Sua jornada começa com
+            <span>uma conta.</span>
+        </h1>
+
+        <p class="intro-description">
+            Crie seu acesso para acompanhar sua rotina,
+            suas atividades e seu desenvolvimento profissional.
+        </p>
+
+        <ul class="intro-benefits">
+            <li><span class="check-icon">&#10003;</span> Acompanhe sua escala.</li>
+            <li><span class="check-icon">&#10003;</span> Consulte suas atividades.</li>
+            <li><span class="check-icon">&#10003;</span> Acesse orientações do setor.</li>
+            <li><span class="check-icon">&#10003;</span> Receba avisos da sua filial.</li>
+        </ul>
+
+        <div class="intro-note">
+            <span class="note-line"></span>
+            APRENDER. TRABALHAR. EVOLUIR.
+        </div>
+    </div>
+
+    <div class="login-panel-wrap">
+        <div class="login-card">
+
+            <div class="login-card-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 21C4 16.6 7.6 13 12 13C16.4 13 20 16.6 20 21"/>
+                </svg>
+            </div>
+
+            <p class="eyebrow">ÁREA DO APRENDIZ</p>
+            <h2>Criar minha conta</h2>
+
+            <p class="login-subtitle">
+                Preencha seus dados para começar.
+            </p>
+
+            {% if form.non_field_errors %}
+                <div class="form-alert" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <form method="POST" class="login-form">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="form-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {% if field.name == "password1" %}
+                            <p class="password-guidance">
+                                Crie uma senha pessoal. Confira os requisitos
+                                apresentados abaixo do campo.
+                            </p>
+                        {% endif %}
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small>{{ field.help_text|safe }}</small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary btn-login">
+                    Criar minha conta
+                    <span aria-hidden="true">&#8594;</span>
+                </button>
+            </form>
+
+            <div class="login-help">
+                <span class="help-symbol">i</span>
+                <p>
+                    Utilize seus próprios dados e mantenha sua senha
+                    em segurança. Após o cadastro, você poderá entrar
+                    na plataforma.
+                </p>
+            </div>
+
+            <p class="login-subtitle">
+                Já possui uma conta?
+                <a href="{% url 'catalogo:login' %}">Entrar</a>
+            </p>
+
+        </div>
+
+        <p class="security-note">
+            <span>&#9679;</span>
+            Ambiente de acesso seguro do LogiJovem.
+        </p>
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(
+        '.login-form input[type="password"]'
+    ).forEach(function (campo) {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.textContent = "Mostrar senha";
+        botao.className = "password-toggle";
+
+        botao.addEventListener("click", function () {
+            const mostrar = campo.type === "password";
+            campo.type = mostrar ? "text" : "password";
+            botao.textContent = mostrar ? "Ocultar senha" : "Mostrar senha";
+        });
+
+        campo.insertAdjacentElement("afterend", botao);
+    });
+});
+</script>
+{% endblock %}
