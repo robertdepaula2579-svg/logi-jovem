@@ -130,3 +130,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = 'catalogo:login'
 LOGIN_REDIRECT_URL = 'catalogo:home'
 LOGOUT_REDIRECT_URL = 'catalogo:login'
+
+# Armazenamento privado de currículos
+PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'

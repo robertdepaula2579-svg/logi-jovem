@@ -50,7 +50,7 @@
 
                 <article class="comunicacao-item">
                     <h3>{{ aviso.titulo }}</h3>
-                    <p>{{ aviso.mensagem|default:aviso.descricao|linebreaksbr }}</p>
+                    <p>{{ aviso.mensagem|linebreaksbr }}</p>
                     <p class="comunicacao-data">
                         Publicado em {{ aviso.data_publicacao|date:"d/m/Y H:i" }}
                     </p>
@@ -149,3 +149,4 @@
 </section>
 
 {% endblock %}
+

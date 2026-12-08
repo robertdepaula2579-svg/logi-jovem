@@ -1,8 +1,9 @@
 ﻿from django.shortcuts import render
 from catalogo.models import Filial
 from math import radians, sin, cos, sqrt, atan2
-def calcular_distancia(lat1, lon1, lat2, lon2):
 
+
+def calcular_distancia(lat1, lon1, lat2, lon2):
     raio_terra = 6371
 
     lat1 = radians(float(lat1))
@@ -22,6 +23,7 @@ def calcular_distancia(lat1, lon1, lat2, lon2):
     c = 2 * atan2(sqrt(a), sqrt(1 - a))
 
     return raio_terra * c
+
 
 def buscar_filiais(request):
     bairro = request.GET.get('bairro', '').strip()
@@ -57,7 +59,11 @@ def buscar_filiais(request):
     for filial in filiais:
         distancia = None
 
-        if coordenadas_validas:
+        if (
+            coordenadas_validas
+            and filial.latitude is not None
+            and filial.longitude is not None
+        ):
             distancia = calcular_distancia(
                 latitude,
                 longitude,
@@ -71,7 +77,12 @@ def buscar_filiais(request):
         })
 
     if coordenadas_validas:
-        resultados.sort(key=lambda item: item['distancia'])
+        resultados.sort(
+            key=lambda item: (
+                item['distancia'] is None,
+                item['distancia'] if item['distancia'] is not None else float('inf')
+            )
+        )
 
     contexto = {
         'resultados': resultados,

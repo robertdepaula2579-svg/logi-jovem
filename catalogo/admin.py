@@ -8,15 +8,17 @@ from catalogo.models import (
     Atividade,
     ModeloAtividade,
     Escala,
+    Candidatura,
 )
 
 
 @admin.register(Filial)
 class FilialAdmin(admin.ModelAdmin):
-    list_display = ('nome', 'bairro', 'cidade')
-    search_fields = ('nome', 'bairro', 'cidade')
-    list_filter = ('cidade',)
-    ordering = ('nome',)
+    list_display = ('nome', 'bairro', 'cidade', 'endereco')
+    search_fields = ('nome', 'bairro', 'cidade', 'endereco')
+    list_filter = ('cidade', 'bairro')
+    ordering = ('cidade', 'bairro', 'nome')
+    list_per_page = 30
 
 
 @admin.register(Aprendiz)
@@ -25,9 +27,13 @@ class AprendizAdmin(admin.ModelAdmin):
         'nome', 'matricula', 'usuario', 'telefone',
         'filial', 'setor', 'situacao',
     )
-    search_fields = ('nome', 'matricula', 'telefone')
+    search_fields = (
+        'nome', 'matricula', 'telefone',
+        'usuario__username', 'filial__nome',
+    )
     list_filter = ('filial', 'setor', 'situacao')
     ordering = ('nome',)
+    list_per_page = 30
 
 
 @admin.register(Orientacao)
@@ -44,27 +50,44 @@ class ProdutoAdmin(admin.ModelAdmin):
         'nome', 'codigo_barras', 'filial',
         'quantidade_estoque', 'preco', 'data_cadastro',
     )
-    search_fields = ('nome', 'codigo_barras')
+    search_fields = (
+        'nome', 'codigo_barras', 'filial__nome',
+        'filial__cidade', 'filial__bairro',
+    )
     list_filter = ('filial', 'data_cadastro')
-    ordering = ('nome',)
+    ordering = ('filial__nome', 'nome')
     readonly_fields = ('quantidade_estoque', 'data_cadastro')
+    list_select_related = ('filial',)
+    list_per_page = 50
+    date_hierarchy = 'data_cadastro'
 
 
 @admin.register(MovimentacaoEstoque)
 class MovimentacaoEstoqueAdmin(admin.ModelAdmin):
     list_display = (
-        'produto', 'tipo', 'quantidade',
+        'produto', 'mostrar_filial', 'tipo', 'quantidade',
         'responsavel', 'data_movimentacao',
     )
     search_fields = (
-        'produto__nome', 'responsavel__username', 'observacao',
+        'produto__nome', 'produto__codigo_barras',
+        'produto__filial__nome',
+        'responsavel__username', 'observacao',
     )
-    list_filter = ('tipo', 'data_movimentacao', 'responsavel')
+    list_filter = (
+        'tipo', 'produto__filial', 'data_movimentacao',
+    )
     ordering = ('-data_movimentacao',)
     readonly_fields = (
         'produto', 'tipo', 'quantidade',
         'responsavel', 'data_movimentacao', 'observacao',
     )
+    list_select_related = ('produto', 'produto__filial', 'responsavel')
+    date_hierarchy = 'data_movimentacao'
+    list_per_page = 50
+
+    @admin.display(description='Filial', ordering='produto__filial__nome')
+    def mostrar_filial(self, obj):
+        return obj.produto.filial
 
     def has_add_permission(self, request):
         return False
@@ -107,3 +130,61 @@ class ModeloAtividadeAdmin(admin.ModelAdmin):
     list_filter = ('setor', 'ativo')
     ordering = ('setor', 'ordem', 'titulo')
     list_per_page = 25
+
+from django.urls import reverse
+from django.utils.html import format_html
+
+
+@admin.register(Candidatura)
+class CandidaturaAdmin(admin.ModelAdmin):
+    list_display = (
+        'nome',
+        'filial',
+        'telefone',
+        'email',
+        'status',
+        'data_envio',
+        'link_curriculo',
+    )
+
+    list_filter = ('status', 'filial', 'data_envio')
+    search_fields = ('nome', 'email', 'telefone', 'filial__nome')
+    ordering = ('-data_envio',)
+    list_editable = ('status',)
+    list_per_page = 25
+
+    readonly_fields = (
+        'filial',
+        'nome',
+        'telefone',
+        'email',
+        'curriculo',
+        'mensagem',
+        'data_envio',
+    )
+
+    fields = (
+        'filial',
+        'nome',
+        'telefone',
+        'email',
+        'mensagem',
+        'status',
+        'data_envio',
+        'link_curriculo',
+    )
+
+    @admin.display(description='Currículo')
+    def link_curriculo(self, obj):
+        url = reverse(
+            'catalogo:candidatura_baixar',
+            args=[obj.pk]
+        )
+        return format_html(
+            '<a href="{}">Baixar PDF</a>',
+            url
+        )
+
+    def has_add_permission(self, request):
+        return False
+

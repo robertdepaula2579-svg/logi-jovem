@@ -1,0 +1,79 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Enviar currículo | LogiJovem{% endblock %}
+
+{% block content %}
+<section class="candidatura-page">
+
+    <div class="candidatura-intro">
+        <span class="candidatura-etiqueta">OPORTUNIDADE</span>
+        <h1>Faça parte da <span>nossa equipe.</span></h1>
+        <p>
+            Envie seu currículo para a unidade escolhida.
+            Seus dados serão encaminhados para análise da equipe responsável.
+        </p>
+
+        <div class="candidatura-filial-info">
+            <span>FILIAL SELECIONADA</span>
+            <strong>{{ filial.nome }}</strong>
+            <small>{{ filial.bairro }} — {{ filial.cidade }}</small>
+            <small>{{ filial.endereco }}</small>
+        </div>
+    </div>
+
+    <div class="candidatura-form-card">
+        <span class="candidatura-etiqueta">CADASTRO DE CANDIDATURA</span>
+        <h2>Enviar currículo</h2>
+        <p class="candidatura-subtitulo">
+            Preencha seus dados e anexe seu currículo em PDF.
+        </p>
+
+        {% if formulario.non_field_errors %}
+            <div class="candidatura-erros" role="alert">
+                {{ formulario.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for field in formulario %}
+                <div class="candidatura-campo">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <span class="candidatura-erro">{{ error }}</span>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <div class="candidatura-privacidade">
+                <strong>Privacidade dos seus dados</strong>
+                <p>
+                    As informações e o currículo enviados serão utilizados
+                    para fins de recrutamento e ficarão disponíveis somente
+                    para pessoas autorizadas.
+                </p>
+            </div>
+
+            <button type="submit" class="candidatura-enviar">
+                Enviar currículo <span aria-hidden="true">→</span>
+            </button>
+        </form>
+
+        <a class="candidatura-voltar"
+           href="{% url 'localizacao:buscar_filiais' %}">
+            ← Voltar para as filiais
+        </a>
+    </div>
+
+</section>
+{% endblock %}

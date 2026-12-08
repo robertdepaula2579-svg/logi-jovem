@@ -1,4 +1,4 @@
-from django.urls import path
+﻿from django.urls import path
 from django.contrib.auth import views as auth_views
 from django.views.generic import RedirectView
 from . import views
@@ -26,7 +26,16 @@ urlpatterns = [
         auth_views.LoginView.as_view(template_name='core/login.html'),
         name='entrada'
     ),
-    path('painel/', views.home, name='home'),
+    path(
+        'filial/<int:filial_id>/enviar-curriculo/',
+        views.enviar_curriculo,
+        name='candidatura_enviar'
+    ),
+    path(
+        'candidaturas/<int:candidatura_id>/baixar/',
+        views.baixar_curriculo,
+        name='candidatura_baixar'
+    ),    path('painel/', views.home, name='home'),
     path(
         'filiais/',
         RedirectView.as_view(
@@ -46,3 +55,4 @@ urlpatterns = [
     path('escala/<int:escala_id>/editar/', views.editar_escala, name='escala_editar'),
     path('escala/<int:escala_id>/excluir/', views.excluir_escala, name='escala_excluir'),
 ]
+

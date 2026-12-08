@@ -1,16 +1,16 @@
-
+﻿
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 
-from catalogo.models import Aprendiz, Filial, Produto, MovimentacaoEstoque
+from catalogo.models import Aprendiz, Filial, Produto, MovimentacaoEstoque, Candidatura
 
 
 class CadastroAprendizForm(UserCreationForm):
     nome = forms.CharField(label='Nome completo', max_length=100)
     email = forms.EmailField(label='E-mail')
-    matricula = forms.CharField(label='Matrícula', max_length=100)
+    matricula = forms.CharField(label='MatrÃ­cula', max_length=100)
     telefone = forms.CharField(label='Telefone', max_length=20)
 
     filial = forms.ModelChoiceField(
@@ -36,15 +36,15 @@ class CadastroAprendizForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields['username'].label = 'Nome de usuário'
+        self.fields['username'].label = 'Nome de usuÃ¡rio'
         self.fields['username'].help_text = (
             'Escolha um nome simples para entrar na plataforma.'
         )
 
         self.fields['password1'].label = 'Senha'
         self.fields['password1'].help_text = (
-            'Use pelo menos 8 caracteres. Não precisa colocar '
-            'símbolos nem letras maiúsculas.'
+            'Use pelo menos 8 caracteres. NÃ£o precisa colocar '
+            'sÃ­mbolos nem letras maiÃºsculas.'
         )
 
         self.fields['password2'].label = 'Confirmar senha'
@@ -53,7 +53,7 @@ class CadastroAprendizForm(UserCreationForm):
         )
 
         self.fields['username'].widget.attrs.update({
-            'placeholder': 'Escolha seu nome de usuário'
+            'placeholder': 'Escolha seu nome de usuÃ¡rio'
         })
         self.fields['password1'].widget.attrs.update({
             'placeholder': 'Crie sua senha'
@@ -111,10 +111,10 @@ class EscalaForm(forms.ModelForm):
 
         labels = {
             'data': 'Data do expediente',
-            'horario_entrada': 'Horário de entrada',
-            'horario_saida': 'Horário de saída',
+            'horario_entrada': 'HorÃ¡rio de entrada',
+            'horario_saida': 'HorÃ¡rio de saÃ­da',
             'intervalo_minutos': 'Intervalo (minutos)',
-            'observacao': 'Observações',
+            'observacao': 'ObservaÃ§Ãµes',
         }
 
         widgets = {
@@ -150,7 +150,7 @@ class EscalaForm(forms.ModelForm):
             if fim <= inicio:
                 self.add_error(
                     'horario_saida',
-                    'A saída deve ser posterior à entrada.'
+                    'A saÃ­da deve ser posterior Ã  entrada.'
                 )
             elif timedelta(minutes=intervalo) >= fim - inicio:
                 self.add_error(
@@ -206,3 +206,54 @@ class MovimentacaoEstoqueForm(forms.ModelForm):
             )
 
         return quantidade
+
+
+
+class CandidaturaForm(forms.ModelForm):
+
+    class Meta:
+        model = Candidatura
+        fields = [
+            'nome',
+            'telefone',
+            'email',
+            'curriculo',
+            'mensagem',
+        ]
+
+        labels = {
+            'nome': 'Nome completo',
+            'telefone': 'Telefone',
+            'email': 'E-mail',
+            'curriculo': 'Currículo em PDF',
+            'mensagem': 'Mensagem (opcional)',
+        }
+
+        widgets = {
+            'mensagem': forms.Textarea(attrs={'rows': 4}),
+            'curriculo': forms.ClearableFileInput(
+                attrs={'accept': '.pdf,application/pdf'}
+            ),
+        }
+
+    def clean_curriculo(self):
+        arquivo = self.cleaned_data.get('curriculo')
+
+        if not arquivo:
+            raise forms.ValidationError('Envie seu currículo em PDF.')
+
+        if not arquivo.name.lower().endswith('.pdf'):
+            raise forms.ValidationError('Somente arquivos PDF são aceitos.')
+
+        if arquivo.size > 5 * 1024 * 1024:
+            raise forms.ValidationError('O currículo deve ter no máximo 5 MB.')
+
+        inicio = arquivo.read(5)
+        arquivo.seek(0)
+
+        if inicio != b'%PDF-':
+            raise forms.ValidationError(
+                'O arquivo enviado não parece ser um PDF válido.'
+            )
+
+        return arquivo

@@ -1,10 +1,12 @@
-
+﻿
 from django.db import models, transaction
 from django.db.models import Q
 from django.core.exceptions import ValidationError
+from django.core.files.storage import FileSystemStorage
 from django.conf import settings
 from django.utils import timezone
 from datetime import datetime, timedelta
+import uuid
 
 
 # =====================================================
@@ -22,12 +24,16 @@ class Filial(models.Model):
 
     latitude = models.DecimalField(
         max_digits=9,
-        decimal_places=6
+        decimal_places=6,
+        blank=True,
+        null=True
     )
 
     longitude = models.DecimalField(
         max_digits=9,
-        decimal_places=6
+        decimal_places=6,
+        blank=True,
+        null=True
     )
 
     def __str__(self):
@@ -41,7 +47,7 @@ class Filial(models.Model):
 class Aprendiz(models.Model):
 
     SETORES = [
-        ('REPOSICAO', 'Reposição'),
+        ('REPOSICAO', 'ReposiÃ§Ã£o'),
         ('ESTOQUE', 'Estoque'),
         ('CAIXA', 'Caixa'),
         ('FRENTE', 'Frente de loja'),
@@ -178,7 +184,7 @@ class Atividade(models.Model):
 
         if self.concluida:
             raise ValidationError(
-                'Esta atividade já foi concluída.'
+                'Esta atividade jÃ¡ foi concluÃ­da.'
             )
 
         self.concluida = True
@@ -193,13 +199,13 @@ class Atividade(models.Model):
 
 
 # =====================================================
-# ORIENTAÇÕES
+# ORIENTAÃ‡Ã•ES
 # =====================================================
 
 class Orientacao(models.Model):
 
     SETORES = [
-        ('REPOSICAO', 'Reposição'),
+        ('REPOSICAO', 'ReposiÃ§Ã£o'),
         ('ESTOQUE', 'Estoque'),
         ('CAIXA', 'Caixa'),
         ('FRENTE', 'Frente de loja'),
@@ -234,8 +240,8 @@ class Orientacao(models.Model):
 
     class Meta:
         ordering = ['setor', 'ordem', 'titulo']
-        verbose_name = 'Orientação'
-        verbose_name_plural = 'Orientações'
+        verbose_name = 'OrientaÃ§Ã£o'
+        verbose_name_plural = 'OrientaÃ§Ãµes'
 
 
 # =====================================================
@@ -279,7 +285,7 @@ class Produto(models.Model):
 
         if self.preco is not None and self.preco < 0:
             raise ValidationError(
-                'O preço não pode ser negativo.'
+                'O preÃ§o nÃ£o pode ser negativo.'
             )
 
         if self.codigo_barras:
@@ -288,7 +294,7 @@ class Produto(models.Model):
             if not self.codigo_barras:
                 raise ValidationError({
                     'codigo_barras':
-                    'Informe um código de barras válido.'
+                    'Informe um cÃ³digo de barras vÃ¡lido.'
                 })
 
     class Meta:
@@ -307,14 +313,14 @@ class Produto(models.Model):
 
 
 # =====================================================
-# MOVIMENTAÇÃO DE ESTOQUE
+# MOVIMENTAÃ‡ÃƒO DE ESTOQUE
 # =====================================================
 
 class MovimentacaoEstoque(models.Model):
 
     TIPO_MOVIMENTACAO = [
         ('ENTRADA', 'Entrada'),
-        ('SAIDA', 'Saída'),
+        ('SAIDA', 'SaÃ­da'),
     ]
 
     produto = models.ForeignKey(
@@ -365,12 +371,12 @@ class MovimentacaoEstoque(models.Model):
 
         if tipo not in dict(cls.TIPO_MOVIMENTACAO):
             raise ValidationError(
-                'Tipo de movimentação inválido.'
+                'Tipo de movimentaÃ§Ã£o invÃ¡lido.'
             )
 
         if not responsavel or not responsavel.is_authenticated:
             raise ValidationError(
-                'É necessário informar um usuário autenticado.'
+                'Ã‰ necessÃ¡rio informar um usuÃ¡rio autenticado.'
             )
 
         aprendiz = Aprendiz.objects.filter(
@@ -379,7 +385,7 @@ class MovimentacaoEstoque(models.Model):
 
         if aprendiz is None:
             raise ValidationError(
-                'Usuário não está vinculado a um aprendiz.'
+                'UsuÃ¡rio nÃ£o estÃ¡ vinculado a um aprendiz.'
             )
 
         with transaction.atomic():
@@ -390,7 +396,7 @@ class MovimentacaoEstoque(models.Model):
 
             if produto.filial_id != aprendiz.filial_id:
                 raise ValidationError(
-                    'Você só pode movimentar produtos da sua filial.'
+                    'VocÃª sÃ³ pode movimentar produtos da sua filial.'
                 )
 
             if tipo == 'ENTRADA':
@@ -400,7 +406,7 @@ class MovimentacaoEstoque(models.Model):
 
                 if quantidade > produto.quantidade_estoque:
                     raise ValidationError(
-                        'Estoque insuficiente para realizar esta saída.'
+                        'Estoque insuficiente para realizar esta saÃ­da.'
                     )
 
                 produto.quantidade_estoque -= quantidade
@@ -461,7 +467,7 @@ class Escala(models.Model):
 
             if self.horario_saida <= self.horario_entrada:
                 raise ValidationError(
-                    'O horário de saída deve ser posterior ao de entrada.'
+                    'O horÃ¡rio de saÃ­da deve ser posterior ao de entrada.'
                 )
 
             entrada = datetime.combine(
@@ -478,7 +484,7 @@ class Escala(models.Model):
 
             if timedelta(minutes=self.intervalo_minutos) >= duracao:
                 raise ValidationError(
-                    'O intervalo deve ser menor que a duração da jornada.'
+                    'O intervalo deve ser menor que a duraÃ§Ã£o da jornada.'
                 )
 
     class Meta:
@@ -491,23 +497,23 @@ class Escala(models.Model):
 
 
 # =====================================================
-# OCORRÊNCIAS
+# OCORRÃŠNCIAS
 # =====================================================
 
 class Ocorrencia(models.Model):
 
     CATEGORIA_OCORRENCIA = [
         ('ESTOQUE', 'Estoque'),
-        ('PRECOS', 'Preços'),
+        ('PRECOS', 'PreÃ§os'),
         ('EQUIPAMENTO', 'Equipamentos'),
-        ('ORGANIZACAO', 'Organização'),
-        ('SEGURANCA', 'Segurança'),
+        ('ORGANIZACAO', 'OrganizaÃ§Ã£o'),
+        ('SEGURANCA', 'SeguranÃ§a'),
         ('OUTRO', 'Outro'),
     ]
 
     STATUS_OCORRENCIA = [
         ('ABERTA', 'Aberta'),
-        ('EM_ANALISE', 'Em análise'),
+        ('EM_ANALISE', 'Em anÃ¡lise'),
         ('RESOLVIDA', 'Resolvida'),
         ('CANCELADA', 'Cancelada'),
     ]
@@ -556,14 +562,14 @@ class Ocorrencia(models.Model):
 
 
 # =====================================================
-# SOLICITAÇÕES
+# SOLICITAÃ‡Ã•ES
 # =====================================================
 
 class Solicitacao(models.Model):
 
     TIPO_SOLICITACAO = [
-        ('ESCALA', 'Alteração de escala'),
-        ('ORIENTACAO', 'Orientação'),
+        ('ESCALA', 'AlteraÃ§Ã£o de escala'),
+        ('ORIENTACAO', 'OrientaÃ§Ã£o'),
         ('MATERIAL', 'Material'),
         ('SETOR', 'Problema no setor'),
         ('OUTRO', 'Outro'),
@@ -571,10 +577,10 @@ class Solicitacao(models.Model):
 
     STATUS_SOLICITACAO = [
         ('ABERTA', 'Aberta'),
-        ('EM_ANALISE', 'Em análise'),
+        ('EM_ANALISE', 'Em anÃ¡lise'),
         ('APROVADA', 'Aprovada'),
         ('RECUSADA', 'Recusada'),
-        ('CONCLUIDA', 'Concluída'),
+        ('CONCLUIDA', 'ConcluÃ­da'),
     ]
 
     titulo = models.CharField(max_length=150)
@@ -630,7 +636,7 @@ class Aviso(models.Model):
         ('GERAL', 'Geral'),
         ('ESCALA', 'Escala'),
         ('ESTOQUE', 'Estoque'),
-        ('SEGURANCA', 'Segurança'),
+        ('SEGURANCA', 'SeguranÃ§a'),
         ('OUTRO', 'Outro'),
     ]
 
@@ -721,7 +727,7 @@ class Jornada(models.Model):
 
         if self.inicio and self.fim and self.fim <= self.inicio:
             raise ValidationError(
-                'O encerramento deve ser posterior ao início.'
+                'O encerramento deve ser posterior ao inÃ­cio.'
             )
 
     class Meta:
@@ -758,12 +764,12 @@ class PausaJornada(models.Model):
 
         if self.inicio and self.inicio < self.jornada.inicio:
             raise ValidationError(
-                'O intervalo não pode começar antes da jornada.'
+                'O intervalo nÃ£o pode comeÃ§ar antes da jornada.'
             )
 
         if self.fim and self.fim <= self.inicio:
             raise ValidationError(
-                'O retorno deve ser posterior ao início do intervalo.'
+                'O retorno deve ser posterior ao inÃ­cio do intervalo.'
             )
 
         if self.jornada.fim:
@@ -781,3 +787,59 @@ class PausaJornada(models.Model):
                 name='uma_pausa_aberta_por_jornada'
             )
         ]
+
+
+# =====================================================
+# CANDIDATURAS E ENVIO DE CURRICULOS
+# =====================================================
+
+class PrivateCurriculoStorage(FileSystemStorage):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('location', settings.PRIVATE_MEDIA_ROOT)
+        super().__init__(*args, **kwargs)
+
+    def deconstruct(self):
+        return ('catalogo.models.PrivateCurriculoStorage', (), {})
+
+
+def caminho_curriculo(instance, filename):
+    return f'curriculos/{uuid.uuid4().hex}.pdf'
+
+
+class Candidatura(models.Model):
+
+    STATUS_CHOICES = [
+        ('PENDENTE', 'Pendente'),
+        ('EM_ANALISE', 'Em análise'),
+        ('APROVADO', 'Aprovado'),
+        ('RECUSADO', 'Recusado'),
+    ]
+
+    filial = models.ForeignKey(
+        Filial,
+        on_delete=models.PROTECT,
+        related_name='candidaturas'
+    )
+
+    nome = models.CharField(max_length=150)
+    telefone = models.CharField(max_length=20)
+    email = models.EmailField()
+    curriculo = models.FileField(upload_to=caminho_curriculo, storage=PrivateCurriculoStorage())
+    mensagem = models.TextField(blank=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='PENDENTE'
+    )
+
+    data_envio = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-data_envio']
+        verbose_name = 'Candidatura'
+        verbose_name_plural = 'Candidaturas'
+
+    def __str__(self):
+        return f'{self.nome} - {self.filial.nome}'
+

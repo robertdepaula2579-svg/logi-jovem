@@ -5163,3 +5163,426 @@ body.login-page:not(.cadastro-page) .login-simples .login-cadastro a:hover {
     }
 }
 
+
+/* =====================================================
+   LOGIJOVEM — FORMULÁRIO DE SOLICITAÇÃO
+   ===================================================== */
+
+.formulario-container {
+    width: min(900px, calc(100% - 36px));
+    margin: 42px auto 70px;
+    color: #edf3f8;
+}
+
+.formulario-topo {
+    padding: 34px;
+    margin-bottom: 24px;
+    border: 1px solid #294456;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #101c29, #12483f);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+
+.formulario-etiqueta {
+    color: #7de0ca;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.formulario-topo h1 {
+    margin: 12px 0;
+    color: #fff;
+    font-size: clamp(26px, 4vw, 36px);
+}
+
+.formulario-topo p {
+    max-width: 650px;
+    color: #c1d1dc;
+    line-height: 1.7;
+}
+
+.formulario-card {
+    padding: 30px;
+    border: 1px solid #293f51;
+    border-radius: 20px;
+    background: #152333;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, .22);
+}
+
+.formulario-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #293b4d;
+}
+
+.formulario-icone {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    color: #7de0ca;
+    background: #153a35;
+    font-size: 24px;
+}
+
+.formulario-cabecalho h2 {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: 21px;
+}
+
+.formulario-cabecalho p {
+    margin: 0;
+    color: #a6b5c4;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.formulario-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.formulario-card form p {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    color: #dce7ef;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.formulario-card input,
+.formulario-card select,
+.formulario-card textarea {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #40566b;
+    border-radius: 10px;
+    outline: none;
+    background: #101c29;
+    color: #f1f5f9;
+    font: inherit;
+    font-size: 15px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.formulario-card textarea {
+    min-height: 160px;
+    resize: vertical;
+}
+
+.formulario-card input:focus,
+.formulario-card select:focus,
+.formulario-card textarea:focus {
+    border-color: #7de0ca;
+    box-shadow: 0 0 0 3px rgba(125, 224, 202, .14);
+}
+
+.formulario-card select option {
+    background: #152333;
+    color: #fff;
+}
+
+.formulario-card form ul.errorlist {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #49252b;
+    color: #ffb4b4;
+    list-style: none;
+    font-size: 13px;
+}
+
+.formulario-acoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 8px;
+}
+
+.formulario-botao {
+    min-height: 46px;
+    padding: 12px 22px;
+    border: 1px solid #0c9b83;
+    border-radius: 10px;
+    background: #087e6d;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.formulario-botao:hover {
+    background: #0c9b83;
+    transform: translateY(-1px);
+}
+
+.formulario-voltar {
+    color: #7de0ca;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.formulario-voltar:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.formulario-botao:focus-visible,
+.formulario-voltar:focus-visible {
+    outline: 2px solid #ffc928;
+    outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+    .formulario-container {
+        width: calc(100% - 24px);
+        margin: 22px auto 40px;
+    }
+
+    .formulario-topo,
+    .formulario-card {
+        padding: 21px;
+        border-radius: 15px;
+    }
+
+    .formulario-cabecalho {
+        align-items: flex-start;
+    }
+
+    .formulario-acoes {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .formulario-botao {
+        width: 100%;
+    }
+
+    .formulario-voltar {
+        text-align: center;
+        padding: 8px;
+    }
+}
+
+/* FIM — FORMULÁRIO DE SOLICITAÇÃO */
+
+
+/* =====================================================
+   CANDIDATURAS - LOGIJOVEM
+===================================================== */
+
+.candidatura-page {
+    width: min(1120px, calc(100% - 32px));
+    margin: 55px auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 38px;
+    align-items: start;
+}
+
+.candidatura-intro {
+    padding: 35px 10px;
+}
+
+.candidatura-etiqueta {
+    color: #b6d84a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.candidatura-intro h1 {
+    margin: 20px 0;
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.12;
+}
+
+.candidatura-intro h1 span {
+    color: #b6d84a;
+}
+
+.candidatura-intro > p {
+    color: #b7c2cc;
+    line-height: 1.8;
+    max-width: 440px;
+}
+
+.candidatura-filial-info,
+.candidatura-privacidade {
+    padding: 20px;
+    background: #101c24;
+    border: 1px solid #30434c;
+    border-radius: 12px;
+}
+
+.candidatura-filial-info {
+    margin-top: 30px;
+    display: grid;
+    gap: 10px;
+}
+
+.candidatura-filial-info span,
+.candidatura-privacidade strong {
+    color: #b6d84a;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.candidatura-filial-info strong {
+    color: #fff;
+    font-size: 20px;
+}
+
+.candidatura-filial-info small,
+.candidatura-privacidade p {
+    color: #b7c2cc;
+}
+
+.candidatura-form-card {
+    padding: 30px;
+    background: #172630;
+    border: 1px solid #30434c;
+    border-radius: 20px;
+    box-shadow: 0 18px 45px rgba(0,0,0,.18);
+}
+
+.candidatura-form-card h2 {
+    margin: 12px 0 8px;
+    color: #fff;
+    font-size: 27px;
+}
+
+.candidatura-subtitulo {
+    margin-bottom: 25px;
+    color: #b7c2cc;
+    line-height: 1.6;
+}
+
+.candidatura-campo {
+    display: grid;
+    gap: 9px;
+    margin-bottom: 19px;
+}
+
+.candidatura-campo label {
+    color: #f1f5f7;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.candidatura-campo input,
+.candidatura-campo textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 14px;
+    color: #fff;
+    background: #101c24;
+    border: 1px solid #40535e;
+    border-radius: 10px;
+    font: inherit;
+}
+
+.candidatura-campo input[type="file"] {
+    font-size: 12px;
+}
+
+.candidatura-campo input:focus,
+.candidatura-campo textarea:focus {
+    outline: 2px solid #b6d84a;
+    outline-offset: 2px;
+}
+
+.candidatura-campo textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.candidatura-campo small {
+    color: #aab8c1;
+}
+
+.candidatura-erro,
+.candidatura-erros {
+    color: #ffaaaa;
+    font-size: 12px;
+}
+
+.candidatura-privacidade {
+    margin: 22px 0;
+}
+
+.candidatura-privacidade p {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.candidatura-enviar,
+.filial-candidatura-btn {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 13px 18px;
+    color: #101820;
+    background: #b6d84a;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.candidatura-enviar:hover,
+.filial-candidatura-btn:hover {
+    background: #c9e96a;
+    transform: translateY(-2px);
+}
+
+.candidatura-voltar {
+    display: block;
+    margin-top: 22px;
+    color: #c2d4df;
+    text-align: center;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.filial-candidatura-btn {
+    margin-top: 22px;
+}
+
+@media (max-width: 760px) {
+    .candidatura-page {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin: 25px auto;
+    }
+
+    .candidatura-intro {
+        padding: 15px 5px;
+    }
+
+    .candidatura-form-card {
+        padding: 23px 18px;
+    }
+}
+

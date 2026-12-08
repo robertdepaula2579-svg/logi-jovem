@@ -104,6 +104,10 @@
                     </div>
                 {% endif %}
 
+                <a class="filial-candidatura-btn"
+                   href="{% url 'catalogo:candidatura_enviar' resultado.filial.pk %}">
+                    Enviar currículo <span aria-hidden="true">→</span>
+                </a>
             </article>
 
         {% empty %}
@@ -122,3 +126,6 @@
 </section>
 
 {% endblock %}
+
+
+

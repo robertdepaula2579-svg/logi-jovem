@@ -1,6 +1,6 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseForbidden
+﻿from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.http import HttpResponseForbidden, FileResponse
 from django.db.models import Q
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -9,9 +9,9 @@ from django.db import transaction, IntegrityError
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from catalogo.forms import CadastroAprendizForm, EscalaForm, MovimentacaoEstoqueForm
+from catalogo.forms import CadastroAprendizForm, EscalaForm, MovimentacaoEstoqueForm, CandidaturaForm
 
-from catalogo.models import Filial, Aprendiz, Produto, Orientacao, Escala, Jornada, MovimentacaoEstoque
+from catalogo.models import Filial, Aprendiz, Produto, Orientacao, Escala, Jornada, MovimentacaoEstoque, Candidatura
 
 
 @login_required
@@ -42,7 +42,7 @@ def listar_produtos(request):
 
     if aprendiz is None:
         return HttpResponseForbidden(
-            'Sua conta não está vinculada a um aprendiz.'
+            'Sua conta nÃ£o estÃ¡ vinculada a um aprendiz.'
         )
 
     pesquisa = request.GET.get('q', '').strip()
@@ -84,7 +84,7 @@ def listar_orientacoes(request):
 
     if aprendiz is None:
         return HttpResponseForbidden(
-            'Sua conta não está vinculada a um aprendiz.'
+            'Sua conta nÃ£o estÃ¡ vinculada a um aprendiz.'
         )
 
     orientacoes = Orientacao.objects.filter(
@@ -137,7 +137,7 @@ def criar_escala(request):
 
     if aprendiz is None:
         return HttpResponseForbidden(
-            'Sua conta não está vinculada a um aprendiz.'
+            'Sua conta nÃ£o estÃ¡ vinculada a um aprendiz.'
         )
 
     if request.method == 'POST':
@@ -149,7 +149,7 @@ def criar_escala(request):
             if data < timezone.localdate():
                 form.add_error(
                     'data',
-                    'Não é possível cadastrar uma escala em data passada.'
+                    'NÃ£o Ã© possÃ­vel cadastrar uma escala em data passada.'
                 )
             else:
                 escala = form.save(commit=False)
@@ -161,22 +161,22 @@ def criar_escala(request):
 
                     messages.success(
                         request,
-                        'Horário cadastrado com sucesso!'
+                        'HorÃ¡rio cadastrado com sucesso!'
                     )
                     return redirect('atividades:painel_atividades')
 
                 except IntegrityError:
                     form.add_error(
                         'data',
-                        'Você já possui uma escala cadastrada nessa data.'
+                        'VocÃª jÃ¡ possui uma escala cadastrada nessa data.'
                     )
     else:
         form = EscalaForm()
 
     return render(request, 'catalogo/escala_form.html', {
         'form': form,
-        'titulo': 'Cadastrar horário',
-        'botao': 'Salvar horário',
+        'titulo': 'Cadastrar horÃ¡rio',
+        'botao': 'Salvar horÃ¡rio',
     })
 
 
@@ -188,7 +188,7 @@ def editar_escala(request, escala_id):
 
     if aprendiz is None:
         return HttpResponseForbidden(
-            'Sua conta não está vinculada a um aprendiz.'
+            'Sua conta nÃ£o estÃ¡ vinculada a um aprendiz.'
         )
 
     escala = get_object_or_404(
@@ -207,7 +207,7 @@ def editar_escala(request, escala_id):
     if jornada_registrada_na_data(aprendiz, escala.data):
         messages.error(
             request,
-            'Esta escala possui registro de jornada e não pode ser alterada.'
+            'Esta escala possui registro de jornada e nÃ£o pode ser alterada.'
         )
         return redirect('atividades:painel_atividades')
 
@@ -225,7 +225,7 @@ def editar_escala(request, escala_id):
             elif jornada_registrada_na_data(aprendiz, nova_data):
                 form.add_error(
                     'data',
-                    'Já existe uma jornada registrada nessa data.'
+                    'JÃ¡ existe uma jornada registrada nessa data.'
                 )
             else:
                 try:
@@ -241,7 +241,7 @@ def editar_escala(request, escala_id):
                 except IntegrityError:
                     form.add_error(
                         'data',
-                        'Você já possui uma escala cadastrada nessa data.'
+                        'VocÃª jÃ¡ possui uma escala cadastrada nessa data.'
                     )
     else:
         form = EscalaForm(instance=escala)
@@ -249,8 +249,8 @@ def editar_escala(request, escala_id):
     return render(request, 'catalogo/escala_form.html', {
         'form': form,
         'escala': escala,
-        'titulo': 'Editar horário',
-        'botao': 'Salvar alterações',
+        'titulo': 'Editar horÃ¡rio',
+        'botao': 'Salvar alteraÃ§Ãµes',
     })
 
 
@@ -263,7 +263,7 @@ def excluir_escala(request, escala_id):
 
     if aprendiz is None:
         return HttpResponseForbidden(
-            'Sua conta não está vinculada a um aprendiz.'
+            'Sua conta nÃ£o estÃ¡ vinculada a um aprendiz.'
         )
 
     escala = get_object_or_404(
@@ -275,18 +275,18 @@ def excluir_escala(request, escala_id):
     if escala.data <= timezone.localdate():
         messages.error(
             request,
-            'Somente escalas de datas futuras podem ser excluídas.'
+            'Somente escalas de datas futuras podem ser excluÃ­das.'
         )
     elif jornada_registrada_na_data(aprendiz, escala.data):
         messages.error(
             request,
-            'Esta escala possui registro de jornada e não pode ser excluída.'
+            'Esta escala possui registro de jornada e nÃ£o pode ser excluÃ­da.'
         )
     else:
         escala.delete()
         messages.success(
             request,
-            'Escala excluída com sucesso!'
+            'Escala excluÃ­da com sucesso!'
         )
 
     return redirect('atividades:painel_atividades')
@@ -333,3 +333,69 @@ def movimentar_estoque(request):
         )
 
     return redirect('catalogo:produtos')
+
+
+
+# =====================================================
+# CANDIDATURAS
+# =====================================================
+
+def enviar_curriculo(request, filial_id):
+    filial = get_object_or_404(Filial, pk=filial_id)
+
+    if request.method == 'POST':
+        formulario = CandidaturaForm(
+            request.POST,
+            request.FILES
+        )
+
+        if formulario.is_valid():
+            candidatura = formulario.save(commit=False)
+            candidatura.filial = filial
+            candidatura.save()
+
+            messages.success(
+                request,
+                'Currículo enviado com sucesso!'
+            )
+
+            return redirect(
+                'catalogo:candidatura_enviar',
+                filial_id=filial.pk
+            )
+    else:
+        formulario = CandidaturaForm()
+
+    return render(
+        request,
+        'catalogo/candidatura_form.html',
+        {
+            'formulario': formulario,
+            'filial': filial,
+        }
+    )
+
+
+@user_passes_test(
+    lambda usuario: usuario.is_active and usuario.is_staff
+)
+def baixar_curriculo(request, candidatura_id):
+    candidatura = get_object_or_404(
+        Candidatura,
+        pk=candidatura_id
+    )
+
+    try:
+        arquivo = candidatura.curriculo.open('rb')
+        return FileResponse(
+            arquivo,
+            as_attachment=True,
+            filename=f'curriculo_{candidatura.pk}.pdf',
+            content_type='application/pdf'
+        )
+    except (FileNotFoundError, OSError):
+        messages.error(
+            request,
+            'O arquivo deste currículo não foi encontrado.'
+        )
+        return redirect('admin:catalogo_candidatura_changelist')
